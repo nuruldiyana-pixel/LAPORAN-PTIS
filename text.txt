@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Bergambar Aktiviti Pasukan Teknikal ICT Sepang</title>
+    <!-- Google Fonts Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN for Premium Corporate Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        corporate: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0066cc',
+                            600: '#0052a3',
+                            700: '#003d7a',
+                            800: '#002952',
+                            900: '#001429',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Flatpickr CSS for Beautiful Multi-date Picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- html2canvas and jsPDF libraries for Offline PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        /* Smooth scrolling and transitions */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Custom scrollbar for premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Auto-resize textarea */
+        textarea {
+            resize: none;
+            overflow-y: hidden;
+        }
+        /* Customize Flatpickr selection blue styling */
+        .flatpickr-day.selected {
+            background: #0066cc !important;
+            border-color: #0066cc !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col font-sans">
+
+    <!-- Toast Notification (Custom Message Box) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces unsafe window.confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl transform transition-all scale-95 duration-200">
+            <div class="flex items-center gap-3 text-red-600 mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <h3 class="font-bold text-lg text-slate-900">Sahkan Tindakan</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">Adakah anda pasti untuk mengosongkan keseluruhan borang, memadam semua draf yang disimpan, dan mengembalikan sistem ke keadaan asal?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-sm transition duration-150 cursor-pointer">Batal</button>
+                <button onclick="executeResetForm()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg text-sm transition duration-150 cursor-pointer">Ya, Kosongkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header App -->
+    <header class="bg-gradient-to-r from-corporate-800 to-corporate-600 text-white py-6 px-4 shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/10 p-2 rounded-lg">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl tracking-wide uppercase">Laporan Bergambar Aktiviti</h1>
+                    <p class="text-xs text-corporate-100 font-medium">Pasukan Teknikal ICT Sekolah Daerah Sepang</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="openConfirmModal()" class="bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-2 rounded-lg text-sm transition duration-200 flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Reset Borang
+                </button>
+                <button onclick="handleSaveDraftManual()" class="bg-corporate-500 hover:bg-corporate-600 text-white font-medium px-4 py-2 rounded-lg text-sm shadow-sm hover:shadow transition duration-200 flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    Simpan Draft
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- Input Form Section (Left Column) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-5">
+                <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                    <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-corporate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Borang Maklumat Aktiviti
+                    </h2>
+                    <span class="text-xs bg-corporate-50 text-corporate-600 px-2.5 py-1 rounded-full font-medium">Auto-Save</span>
+                </div>
+
+                <!-- Input: Perkara / Aktiviti -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex justify-between">
+                        <span>Perkara / Aktiviti Yang Dilaksanakan</span>
+                        <span class="text-xs text-slate-400 font-normal">Tanpa had aksara</span>
+                    </label>
+                    <input type="text" id="input-perkara" placeholder="Contoh: Penyelenggaraan Komputer / Konfigurasi Internet" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm">
+                </div>
+
+                <!-- Grid Input: Tarikh & Masa -->
+                <div class="flex flex-col gap-4">
+                    <!-- Tarikh Field (Multi-date supported) -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-slate-700 flex justify-between items-center">
+                            <span>Pilih Tarikh (Satu atau Pelbagai Hari)</span>
+                            <span id="label-hari-auto" class="text-xs text-corporate-600 font-semibold bg-corporate-50 px-2.5 py-0.5 rounded-full">Hari: -</span>
+                        </label>
+                        <input type="text" id="input-tarikh" placeholder="Pilih satu atau lebih tarikh..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm cursor-pointer">
+                    </div>
+
+                    <!-- Masa Dari & Masa Hingga -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700">Masa Dari</label>
+                            <input type="time" id="input-masa-mula" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm">
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700">Masa Hingga</label>
+                            <input type="time" id="input-masa-tamat" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input: Zon -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700">Zon</label>
+                    <select id="input-zon" onchange="handleZonChange()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm cursor-pointer">
+                        <option value="">-- Pilih Zon --</option>
+                        <option value="Desa Pinggiran Putra">Desa Pinggiran Putra</option>
+                        <option value="PKG Salak">PKG Salak</option>
+                        <option value="Sungai Pelek">Sungai Pelek</option>
+                    </select>
+                </div>
+
+                <!-- Input: Nama Juruteknik Terlibat -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex justify-between items-center">
+                        <span>Nama Juruteknik Terlibat</span>
+                        <span id="juruteknik-status" class="text-xs text-amber-600 font-normal">Pilih Zon terlebih dahulu</span>
+                    </label>
+                    
+                    <!-- Custom Multi Select Dropdown -->
+                    <div class="relative">
+                        <button id="juruteknik-dropdown-btn" onclick="toggleJuruteknikDropdown()" disabled class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm text-left flex justify-between items-center cursor-not-allowed">
+                            <span id="dropdown-btn-text">Sila pilih Zon...</span>
+                            <svg class="w-4 h-4 ml-2 transition-transform duration-200" id="dropdown-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        
+                        <!-- Floating options container -->
+                        <div id="juruteknik-options-container" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
+                            <div id="juruteknik-options-list" class="p-2 flex flex-col gap-1">
+                                <!-- Option checkboxes will be rendered dynamically here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Technicians Chips Container -->
+                    <div id="selected-juruteknik-chips" class="flex flex-wrap gap-1.5 mt-2">
+                        <!-- Chips will appear here -->
+                    </div>
+                </div>
+
+                <!-- Input: Keterangan Aktiviti -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex justify-between">
+                        <span>Keterangan Aktiviti</span>
+                        <span class="text-xs text-slate-400 font-normal">Auto-resize</span>
+                    </label>
+                    <textarea id="input-keterangan" rows="4" placeholder="Huraikan terperinci mengenai aktiviti teknikal yang telah diselesaikan..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-corporate-500 focus:border-corporate-500 transition duration-150 text-sm"></textarea>
+                </div>
+
+                <!-- Input: Gambar Aktiviti (Maksimum 8) -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex justify-between items-center">
+                        <span>Gambar Aktiviti (Maksimum 8)</span>
+                        <span id="gambar-counter" class="text-xs text-slate-400 font-normal">0 daripada 8 terpilih</span>
+                    </label>
+                    
+                    <!-- Drag & Drop Area -->
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-200 hover:border-corporate-500 bg-slate-50 hover:bg-corporate-50/50 p-6 rounded-xl transition duration-200 text-center cursor-pointer flex flex-col items-center justify-center gap-2">
+                        <input type="file" id="image-file-input" multiple accept="image/*" class="hidden">
+                        <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a1 1 0 011.414 0L18 19m-2-2l1.586-1.586a1 1 0 011.414 0L20 18M12 7H7.818a1.182 1.182 0 00-1.182 1.182V12m4-4V4H7.818M15 11.25a1.25 1.25 0 11-2.5 0 1.25 1.25 0 012.5 0z"></path>
+                        </svg>
+                        <div class="text-sm font-medium text-slate-600">Klik atau heret gambar ke sini</div>
+                        <div class="text-xs text-slate-400">Format JPG, JPEG, PNG, WEBP</div>
+                    </div>
+
+                    <!-- Selected Images Preview Grid (Portrait Boxes 6:6 - aspect-square) -->
+                    <div id="images-preview-grid" class="grid grid-cols-4 gap-2 mt-3">
+                        <!-- Thumbnail images will render here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Generation Trigger Buttons -->
+            <div class="flex flex-col gap-3">
+                <button onclick="scrollToPreview()" class="w-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold py-3.5 px-4 rounded-xl shadow-sm text-sm transition duration-200 flex items-center justify-center gap-2 cursor-pointer lg:hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    Lihat Preview Laporan
+                </button>
+                <button id="generate-pdf-btn" onclick="generatePDF()" class="w-full bg-corporate-600 hover:bg-corporate-700 text-white font-bold py-4 px-6 rounded-xl shadow-md text-base transition duration-200 flex items-center justify-center gap-3 cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Jana PDF Laporan (A4)
+                </button>
+            </div>
+        </section>
+
+        <!-- Preview Section (Right Column) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h2 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                    <svg class="w-5 h-5 text-corporate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    Live Preview (Satu Muka Surat A4)
+                </h2>
+                <span class="text-xs text-slate-400 font-medium">A4 Portrait (Satu Muka Surat)</span>
+            </div>
+
+            <!-- Scrollable Viewport Wrapper for Mobile/Tablet Desktop preview -->
+            <div class="w-full overflow-x-auto bg-slate-200 p-4 rounded-2xl flex justify-center shadow-inner border border-slate-300">
+                
+                <!-- Actual Live Screen Preview Styled Exactly like A4 (794px width x 1123px height with balanced premium margins) -->
+                <div id="live-pdf-preview" class="bg-white text-black shadow-2xl relative flex flex-col p-10 pb-12 select-none" style="width: 794px; min-width: 794px; height: 1123px; min-height: 1123px; font-size: 13px;">
+                    
+                    <!-- Inner Flex Container to fit everything inside A4 -->
+                    <div class="w-full h-full flex flex-col justify-between" id="preview-content-box">
+                        
+                        <!-- Main Content Wrapper (Using auto flow for perfect vertical spacing without giant empty gaps) -->
+                        <div class="flex flex-col justify-start flex-grow">
+                            <!-- Corporate Blue Banner (Enlarged & Perfectly Balanced Top-Bottom Margins) -->
+                            <div class="bg-corporate-800 text-white py-6 px-8 rounded-xl text-center relative overflow-hidden mb-6">
+                                <div class="absolute -right-10 -top-10 w-32 h-32 bg-white/5 rounded-full"></div>
+                                <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-white/5 rounded-full"></div>
+                                <h3 class="font-extrabold text-2xl tracking-wider uppercase leading-tight">LAPORAN BERGAMBAR AKTIVITI</h3>
+                                <p class="text-xs text-corporate-100 font-bold uppercase tracking-widest mt-1.5">PASUKAN TEKNIKAL ICT SEKOLAH DAERAH SEPANG</p>
+                            </div>
+
+                            <!-- Metadata Row (Perkara, Tarikh, Hari, Masa, Zon, Juruteknik) -->
+                            <div class="grid grid-cols-12 gap-3 mb-4">
+                                <div class="col-span-12 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Perkara / Aktiviti Yang Dilaksanakan</span>
+                                    <p id="preview-perkara" class="text-xs font-semibold text-slate-800 mt-0.5 break-words">-</p>
+                                </div>
+                                <div class="col-span-3 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Tarikh</span>
+                                    <p id="preview-tarikh" class="text-xs font-semibold text-slate-800 mt-0.5 break-words">-</p>
+                                </div>
+                                <div class="col-span-3 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Hari</span>
+                                    <p id="preview-hari" class="text-xs font-semibold text-slate-800 mt-0.5 break-words">-</p>
+                                </div>
+                                <div class="col-span-3 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Masa</span>
+                                    <p id="preview-masa" class="text-xs font-semibold text-slate-800 mt-0.5">-</p>
+                                </div>
+                                <div class="col-span-3 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Zon</span>
+                                    <p id="preview-zon" class="text-xs font-semibold text-slate-800 mt-0.5">-</p>
+                                </div>
+                                <div class="col-span-12 bg-slate-50 p-3 rounded border border-slate-100">
+                                    <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block">Nama Juruteknik Yang Terlibat</span>
+                                    <div id="preview-juruteknik" class="flex flex-wrap gap-1 mt-1">
+                                        <p class="text-xs font-semibold text-slate-800">-</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keterangan Aktiviti (Tinggi optimum untuk menolak/menyerap ruang kosong secara harmoni) -->
+                            <div class="bg-slate-50 p-4 rounded border border-slate-100 mb-4 flex flex-col justify-start">
+                                <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block mb-1 border-b border-slate-200 pb-1">Keterangan Aktiviti</span>
+                                <div id="preview-keterangan" class="text-xs text-slate-800 leading-relaxed font-normal whitespace-pre-line break-words min-h-[140px] max-h-[240px] overflow-hidden">
+                                    Tiada maklumat.
+                                </div>
+                            </div>
+
+                            <!-- Galeri Gambar Aktiviti (Diletakkan rapat di bawah Keterangan Aktiviti dengan margin mt-5 yang kemas) -->
+                            <div class="mt-5">
+                                <span class="text-[10px] font-bold text-corporate-700 uppercase tracking-wide block mb-2 border-b border-slate-200 pb-1">Galeri Gambar Aktiviti</span>
+                                <div id="preview-image-gallery" class="w-full">
+                                    <!-- Default placeholder in 6:6 Aspect -->
+                                    <div class="border border-dashed border-slate-300 rounded-lg aspect-square w-64 mx-auto flex flex-col justify-center items-center bg-slate-50 text-slate-400">
+                                        <svg class="w-8 h-8 opacity-60 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a1 1 0 011.414 0L18 19m-2-2l1.586-1.586a1 1 0 011.414 0L20 18M12 7H7.818a1.182 1.182 0 00-1.182 1.182V12m4-4V4H7.818M15 11.25a1.25 1.25 0 11-2.5 0 1.25 1.25 0 012.5 0z"></path>
+                                        </svg>
+                                        <span class="text-xs font-semibold tracking-wider">TIADA GAMBAR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Note inside PDF - Terpaku Kemas di Bahagian Paling Bawah Dokumen -->
+                        <div class="border-t border-slate-200 pt-4 mt-6 flex justify-between items-center text-[10px] text-slate-500 font-medium">
+                            <span id="preview-footer-provided-by" class="font-bold text-slate-600 uppercase tracking-wider">Laporan disediakan oleh: Ketua Zon Pasukan Teknikal ICT Sekolah Daerah Sepang Zon -</span>
+                            <span id="preview-generated-date" class="font-semibold text-slate-500">Tarikh Laporan Dijana: -</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer of Page -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800 mt-auto px-4">
+        <p>&copy; 2026 Pasukan Teknikal ICT Sekolah Daerah Sepang. Halaman ini adalah utiliti satu halaman serba lengkap dan beroperasi secara luar talian sepenuhnya.</p>
+    </footer>
+
+    <!-- Full-screen PDF Generation Backdrop/Loading Indicator -->
+    <div id="pdf-loading-overlay" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white gap-3 select-none">
+        <div class="relative w-16 h-16">
+            <div class="absolute inset-0 rounded-full border-4 border-white/20"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-t-corporate-500 animate-spin"></div>
+        </div>
+        <h4 class="font-semibold text-lg tracking-wide mt-2">Menjana Laporan PDF...</h4>
+        <p class="text-xs text-slate-300">Harap sabar menunggu. Ini mungkin mengambil masa beberapa saat.</p>
+    </div>
+
+    <!-- JavaScript Application Code -->
+    <script>
+        // App Core State
+        const state = {
+            perkara: '',
+            tarikhs: [], // Array of YYYY-MM-DD date strings
+            masaMula: '',
+            masaTamat: '',
+            zon: '',
+            juruteknik: [], // selected names
+            keterangan: '',
+            images: [], // array of base64 strings
+        };
+
+        // Static Technicians Data by Zone
+        const techniciansByZone = {
+            "Sungai Pelek": [
+                "Mohd Asyraf Bin Mohd Noh",
+                "Shasitheran A/L Muniandy",
+                "Siti Sarah Binti Johari"
+            ],
+            "PKG Salak": [
+                "Nur Ulfah Zahira Binti Asmari",
+                "Mohd Syukrie Bin Mansor",
+                "Shahrul Nazrin Bin Zainudin",
+                "Fadhilah Hanum Binti Che Kamarudin",
+                "Sharifah Hasmah Binti Syed Baharudin"
+            ],
+            "Desa Pinggiran Putra": [
+                "Mohd Aizat Bin Harun",
+                "Siti Sana’a Binti Johari",
+                "Nor Katrika Binti Mat Ramli",
+                "Nurul Diyana Syazwani Binti Noorden",
+                "Mohd Zaidi Bin Md Zaid"
+            ]
+        };
+
+        // DOM elements cache
+        const el = {
+            perkara: document.getElementById('input-perkara'),
+            tarikh: document.getElementById('input-tarikh'),
+            masaMula: document.getElementById('input-masa-mula'),
+            masaTamat: document.getElementById('input-masa-tamat'),
+            zon: document.getElementById('input-zon'),
+            juruteknikBtn: document.getElementById('juruteknik-dropdown-btn'),
+            juruteknikStatus: document.getElementById('juruteknik-status'),
+            juruteknikOptionsContainer: document.getElementById('juruteknik-options-container'),
+            juruteknikOptionsList: document.getElementById('juruteknik-options-list'),
+            selectedJuruteknikChips: document.getElementById('selected-juruteknik-chips'),
+            keterangan: document.getElementById('input-keterangan'),
+            dropZone: document.getElementById('drop-zone'),
+            imageFileInput: document.getElementById('image-file-input'),
+            imagesPreviewGrid: document.getElementById('images-preview-grid'),
+            gambarCounter: document.getElementById('gambar-counter'),
+            dropdownArrow: document.getElementById('dropdown-arrow'),
+            dropdownBtnText: document.getElementById('dropdown-btn-text'),
+            pdfLoadingOverlay: document.getElementById('pdf-loading-overlay'),
+            labelHariAuto: document.getElementById('label-hari-auto'),
+            confirmModal: document.getElementById('confirm-modal'),
+            
+            // Preview elements
+            previewPerkara: document.getElementById('preview-perkara'),
+            previewTarikh: document.getElementById('preview-tarikh'),
+            previewHari: document.getElementById('preview-hari'),
+            previewMasa: document.getElementById('preview-masa'),
+            previewZon: document.getElementById('preview-zon'),
+            previewJuruteknik: document.getElementById('preview-juruteknik'),
+            previewKeterangan: document.getElementById('preview-keterangan'),
+            previewImageGallery: document.getElementById('preview-image-gallery'),
+            previewFooterProvidedBy: document.getElementById('preview-footer-provided-by'),
+            previewGeneratedDate: document.getElementById('preview-generated-date')
+        };
+
+        // Flatpickr Instance
+        let fpInstance;
+
+        // Init App On Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initFlatpickr();
+            setupFormListeners();
+            setupDragAndDrop();
+            restoreDraftFromStorage();
+            updateLivePreview();
+            updateGeneratedDate();
+        });
+
+        // Initialize flatpickr multiple dates
+        function initFlatpickr() {
+            fpInstance = flatpickr("#input-tarikh", {
+                mode: "multiple",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                conjunction: ", ",
+                onChange: function(selectedDates, dateStr, instance) {
+                    // Extract selected dates as YYYY-MM-DD
+                    state.tarikhs = selectedDates.map(date => {
+                        const y = date.getFullYear();
+                        const m = String(date.getMonth() + 1).padStart(2, '0');
+                        const d = String(date.getDate()).padStart(2, '0');
+                        return `${y}-${m}-${d}`;
+                    });
+
+                    // Update Malay day label
+                    const dayNames = state.tarikhs.map(t => getMalayDayName(t));
+                    const uniqueDays = [...new Set(dayNames)];
+                    el.labelHariAuto.innerText = `Hari: ${uniqueDays.length > 0 ? uniqueDays.join(', ') : '-'}`;
+
+                    updateLivePreview();
+                    debouncedSaveDraft();
+                }
+            });
+        }
+
+        // Setup All Inputs Change Listeners with Debounce for Save Draft
+        function setupFormListeners() {
+            el.perkara.addEventListener('input', (e) => {
+                state.perkara = e.target.value;
+                updateLivePreview();
+                debouncedSaveDraft();
+            });
+
+            el.masaMula.addEventListener('change', (e) => {
+                state.masaMula = e.target.value;
+                updateLivePreview();
+                debouncedSaveDraft();
+            });
+
+            el.masaTamat.addEventListener('change', (e) => {
+                state.masaTamat = e.target.value;
+                updateLivePreview();
+                debouncedSaveDraft();
+            });
+
+            // Textarea auto resize listener
+            el.keterangan.addEventListener('input', (e) => {
+                state.keterangan = e.target.value;
+                el.keterangan.style.height = 'auto';
+                el.keterangan.style.height = (el.keterangan.scrollHeight) + 'px';
+                updateLivePreview();
+                debouncedSaveDraft();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!el.juruteknikBtn.contains(e.target) && !el.juruteknikOptionsContainer.contains(e.target)) {
+                    closeJuruteknikDropdown();
+                }
+            });
+        }
+
+        // Calculate Day Name in Malay
+        function getMalayDayName(dateString) {
+            if (!dateString) return '-';
+            const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+            const dateParts = dateString.split('-');
+            if (dateParts.length !== 3) return '-';
+            
+            const dateObj = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
+            return days[dateObj.getDay()];
+        }
+
+        // Auto generation of today's date formatted to dd/mm/yyyy
+        function updateGeneratedDate() {
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const yyyy = today.getFullYear();
+            const formattedDate = `${dd}/${mm}/${yyyy}`;
+            el.previewGeneratedDate.innerText = `Tarikh Laporan Dijana: ${formattedDate}`;
+        }
+
+        // Zone Change Dynamic Handling
+        function handleZonChange() {
+            const selectedZone = el.zon.value;
+            state.zon = selectedZone;
+            
+            state.juruteknik = [];
+            
+            if (selectedZone) {
+                el.juruteknikBtn.removeAttribute('disabled');
+                el.juruteknikBtn.classList.remove('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
+                el.juruteknikBtn.classList.add('bg-white', 'text-slate-800', 'cursor-pointer');
+                el.dropdownBtnText.innerText = 'Pilih Juruteknik...';
+                el.juruteknikStatus.innerText = 'Boleh pilih berbilang nama';
+                el.juruteknikStatus.classList.remove('text-amber-600');
+                el.juruteknikStatus.classList.add('text-green-600');
+                
+                buildJuruteknikOptions(selectedZone);
+            } else {
+                el.juruteknikBtn.setAttribute('disabled', 'true');
+                el.juruteknikBtn.classList.add('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
+                el.juruteknikBtn.classList.remove('bg-white', 'text-slate-800', 'cursor-pointer');
+                el.dropdownBtnText.innerText = 'Sila pilih Zon...';
+                el.juruteknikStatus.innerText = 'Pilih Zon terlebih dahulu';
+                el.juruteknikStatus.classList.remove('text-green-600');
+                el.juruteknikStatus.classList.add('text-amber-600');
+                
+                el.juruteknikOptionsList.innerHTML = '';
+                closeJuruteknikDropdown();
+            }
+
+            renderJuruteknikChips();
+            updateLivePreview();
+            debouncedSaveDraft();
+        }
+
+        // Build Multi-select Option Checkboxes Dynamically
+        function buildJuruteknikOptions(zone) {
+            const list = techniciansByZone[zone] || [];
+            el.juruteknikOptionsList.innerHTML = '';
+            
+            list.forEach(name => {
+                const label = document.createElement('label');
+                label.className = "flex items-center gap-2.5 p-2 hover:bg-slate-50 rounded-md cursor-pointer transition text-sm text-slate-700 font-medium";
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = name;
+                checkbox.className = "w-4 h-4 rounded border-slate-300 text-corporate-600 focus:ring-corporate-500 cursor-pointer";
+                checkbox.checked = state.juruteknik.includes(name);
+                
+                checkbox.addEventListener('change', () => {
+                    handleCheckboxToggle(checkbox);
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(name));
+                el.juruteknikOptionsList.appendChild(label);
+            });
+        }
+
+        function handleCheckboxToggle(checkbox) {
+            const name = checkbox.value;
+            if (checkbox.checked) {
+                if (!state.juruteknik.includes(name)) {
+                    state.juruteknik.push(name);
+                }
+            } else {
+                state.juruteknik = state.juruteknik.filter(j => j !== name);
+            }
+            renderJuruteknikChips();
+            updateLivePreview();
+            debouncedSaveDraft();
+        }
+
+        // Toggle Juruteknik Dropdown
+        function toggleJuruteknikDropdown() {
+            if (el.juruteknikBtn.disabled) return;
+            const isHidden = el.juruteknikOptionsContainer.classList.contains('hidden');
+            if (isHidden) {
+                el.juruteknikOptionsContainer.classList.remove('hidden');
+                el.dropdownArrow.classList.add('rotate-180');
+            } else {
+                closeJuruteknikDropdown();
+            }
+        }
+
+        function closeJuruteknikDropdown() {
+            el.juruteknikOptionsContainer.classList.add('hidden');
+            el.dropdownArrow.classList.remove('rotate-180');
+        }
+
+        // Render selected technician chips in input area
+        function renderJuruteknikChips() {
+            el.selectedJuruteknikChips.innerHTML = '';
+            
+            if (state.juruteknik.length === 0) {
+                el.dropdownBtnText.innerText = 'Pilih Juruteknik...';
+                return;
+            }
+
+            el.dropdownBtnText.innerText = `${state.juruteknik.length} Juruteknik Terpilih`;
+
+            state.juruteknik.forEach(name => {
+                const chip = document.createElement('div');
+                chip.className = "flex items-center gap-1 bg-corporate-50 text-corporate-700 border border-corporate-100 rounded-full px-3 py-1 text-xs font-semibold shadow-sm animate-fade-in";
+                
+                const textSpan = document.createElement('span');
+                textSpan.innerText = name;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = "hover:text-red-500 font-bold focus:outline-none ml-1 transition duration-150 cursor-pointer";
+                deleteBtn.innerHTML = "&times;";
+                deleteBtn.onclick = () => {
+                    state.juruteknik = state.juruteknik.filter(j => j !== name);
+                    renderJuruteknikChips();
+                    const checkboxes = el.juruteknikOptionsList.querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(cb => {
+                        if (cb.value === name) cb.checked = false;
+                    });
+                    updateLivePreview();
+                    debouncedSaveDraft();
+                };
+
+                chip.appendChild(textSpan);
+                chip.appendChild(deleteBtn);
+                el.selectedJuruteknikChips.appendChild(chip);
+            });
+        }
+
+        // Drag & Drop Area & Image Loader Setup
+        function setupDragAndDrop() {
+            const dropZone = el.dropZone;
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('border-corporate-500', 'bg-corporate-50/50');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('border-corporate-500', 'bg-corporate-50/50');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleImageFiles(files);
+            }, false);
+
+            dropZone.addEventListener('click', () => {
+                el.imageFileInput.click();
+            });
+
+            el.imageFileInput.addEventListener('change', (e) => {
+                handleImageFiles(e.target.files);
+            });
+        }
+
+        // Process dropped or selected image files (Maksimum 8 imej)
+        function handleImageFiles(files) {
+            const currentCount = state.images.length;
+            const remaining = 8 - currentCount;
+            
+            if (files.length === 0) return;
+            
+            if (remaining <= 0) {
+                showToast("Maksimum 8 gambar dibenarkan!", "error");
+                return;
+            }
+
+            const filesToProcess = Array.from(files).slice(0, remaining);
+            if (files.length > remaining) {
+                showToast(`Hanya ${remaining} gambar pertama diterima. Had maksimum ialah 8 gambar!`, "warning");
+            }
+
+            const loadPromises = filesToProcess.map(file => {
+                if (!file.type.match('image.*')) {
+                    showToast("Sila muat naik fail gambar sahaja!", "error");
+                    return null;
+                }
+                return compressImage(file);
+            }).filter(p => p !== null);
+
+            Promise.all(loadPromises).then(base64Images => {
+                base64Images.forEach(base64 => {
+                    if (base64 && state.images.length < 8) {
+                        state.images.push(base64);
+                    }
+                });
+                renderImagesPreview();
+                updateLivePreview();
+                debouncedSaveDraft();
+            });
+        }
+
+        // Compress Image to fit nicely as square and avoid LocalStorage quota limits
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Square Aspect optimization (900 x 900)
+                        const TARGET_SIZE = 900;
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        // Calculate cropped bounds for square canvas to look absolutely stunning
+                        let srcX = 0, srcY = 0, srcWidth = width, srcHeight = height;
+                        
+                        if (width > height) {
+                            srcWidth = height;
+                            srcX = (width - height) / 2;
+                        } else if (height > width) {
+                            srcHeight = width;
+                            srcY = (height - width) / 2;
+                        }
+                        
+                        canvas.width = TARGET_SIZE;
+                        canvas.height = TARGET_SIZE;
+                        
+                        // Draw square cropped image perfectly centered
+                        ctx.drawImage(img, srcX, srcY, srcWidth, srcHeight, 0, 0, TARGET_SIZE, TARGET_SIZE);
+                        
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                        resolve(compressedBase64);
+                    };
+                };
+            });
+        }
+
+        // Render Thumbnails in Form Input (Nisbah Potret 6:6 - aspect-square)
+        function renderImagesPreview() {
+            el.imagesPreviewGrid.innerHTML = '';
+            el.gambarCounter.innerText = `${state.images.length} daripada 8 terpilih`;
+
+            state.images.forEach((imgBase64, index) => {
+                const card = document.createElement('div');
+                card.className = "relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-100 aspect-square shadow-sm flex items-center justify-center";
+                
+                const image = document.createElement('img');
+                image.src = imgBase64;
+                image.className = "w-full h-full object-cover rounded";
+                
+                // Action Overlays
+                const actionOverlay = document.createElement('div');
+                actionOverlay.className = "absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 flex flex-col justify-between p-1.5 transition-all duration-150";
+
+                const topBar = document.createElement('div');
+                topBar.className = "flex justify-end";
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = "bg-red-500 hover:bg-red-600 text-white p-1 rounded-md text-xs cursor-pointer";
+                deleteBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7M5 7V4a1 1 0 011-1h2a1 1 0 011 1v3M4 7h16"></path></svg>`;
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    removeImage(index);
+                };
+                topBar.appendChild(deleteBtn);
+
+                const bottomBar = document.createElement('div');
+                bottomBar.className = "flex justify-between items-center gap-1";
+
+                const moveLeftBtn = document.createElement('button');
+                moveLeftBtn.className = "bg-white/20 hover:bg-white/40 text-white px-1.5 py-0.5 rounded text-[10px] cursor-pointer flex-1 text-center font-bold disabled:opacity-30 disabled:pointer-events-none";
+                moveLeftBtn.innerText = "◀";
+                moveLeftBtn.disabled = index === 0;
+                moveLeftBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    moveImage(index, -1);
+                };
+
+                const moveRightBtn = document.createElement('button');
+                moveRightBtn.className = "bg-white/20 hover:bg-white/40 text-white px-1.5 py-0.5 rounded text-[10px] cursor-pointer flex-1 text-center font-bold disabled:opacity-30 disabled:pointer-events-none";
+                moveRightBtn.innerText = "▶";
+                moveRightBtn.disabled = index === state.images.length - 1;
+                moveRightBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    moveImage(index, 1);
+                };
+
+                bottomBar.appendChild(moveLeftBtn);
+                bottomBar.appendChild(moveRightBtn);
+
+                actionOverlay.appendChild(topBar);
+                actionOverlay.appendChild(bottomBar);
+
+                card.appendChild(image);
+                card.appendChild(actionOverlay);
+                el.imagesPreviewGrid.appendChild(card);
+            });
+        }
+
+        function removeImage(index) {
+            state.images.splice(index, 1);
+            renderImagesPreview();
+            updateLivePreview();
+            debouncedSaveDraft();
+        }
+
+        function moveImage(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= state.images.length) return;
+            
+            const temp = state.images[index];
+            state.images[index] = state.images[targetIndex];
+            state.images[targetIndex] = temp;
+            
+            renderImagesPreview();
+            updateLivePreview();
+            debouncedSaveDraft();
+        }
+
+        // Helper: Convert 24-hour format string to clean 12-hour AM/PM format
+        function formatTime12hr(timeString) {
+            if (!timeString) return '';
+            const [hrs, mins] = timeString.split(':');
+            const hourNum = parseInt(hrs);
+            const ampm = hourNum >= 12 ? 'PM' : 'AM';
+            const formattedHour = hourNum % 12 || 12;
+            return `${formattedHour}:${mins} ${ampm}`;
+        }
+
+        // Live Document Preview Synchronization (A4 Structure matching rules)
+        function updateLivePreview() {
+            // Update Perkara
+            el.previewPerkara.innerText = state.perkara.trim() || '-';
+            
+            // Format Tarikh (yyyy-mm-dd to dd/mm/yyyy untuk berbilang tarikh)
+            if (state.tarikhs && state.tarikhs.length > 0) {
+                const formattedList = state.tarikhs.map(t => {
+                    const parts = t.split('-');
+                    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+                });
+                el.previewTarikh.innerText = formattedList.join(', ');
+                
+                // Get malay days list
+                const dayNames = state.tarikhs.map(t => getMalayDayName(t));
+                const uniqueDays = [...new Set(dayNames)];
+                el.previewHari.innerText = uniqueDays.join(', ');
+            } else {
+                el.previewTarikh.innerText = '-';
+                el.previewHari.innerText = '-';
+            }
+
+            // Formatting Time range: Masa Mula -> Masa Tamat
+            if (state.masaMula || state.masaTamat) {
+                const startFormatted = state.masaMula ? formatTime12hr(state.masaMula) : '-';
+                const endFormatted = state.masaTamat ? formatTime12hr(state.masaTamat) : '-';
+                el.previewMasa.innerText = `${startFormatted} hingga ${endFormatted}`;
+            } else {
+                el.previewMasa.innerText = '-';
+            }
+
+            // Update Zon
+            el.previewZon.innerText = state.zon || '-';
+
+            // Selected Technicians List in Preview
+            el.previewJuruteknik.innerHTML = '';
+            if (state.juruteknik.length === 0) {
+                const p = document.createElement('p');
+                p.className = "text-xs font-semibold text-slate-800";
+                p.innerText = "-";
+                el.previewJuruteknik.appendChild(p);
+            } else {
+                state.juruteknik.forEach(name => {
+                    const span = document.createElement('span');
+                    span.className = "bg-slate-200 text-slate-800 px-2 py-0.5 rounded text-[10px] font-semibold";
+                    span.innerText = name;
+                    el.previewJuruteknik.appendChild(span);
+                });
+            }
+
+            // Activity Description
+            el.previewKeterangan.innerText = state.keterangan.trim() || 'Tiada maklumat.';
+
+            // Dynamic footer "Laporan disediakan oleh Ketua Zon ??" based on selected Zone
+            const zoneDisplay = state.zon ? state.zon : '-';
+            el.previewFooterProvidedBy.innerText = `Laporan disediakan oleh: Ketua Zon Pasukan Teknikal ICT Sekolah Daerah Sepang Zon ${zoneDisplay}`;
+
+            // Update generated date in preview
+            updateGenerationDateLabel();
+
+            // Dynamic Image Gallery Layout with perfect 6:6 Aspect Ratio
+            syncImageGalleryPreview();
+        }
+
+        // Live print actual generated date label format helper
+        function updateGenerationDateLabel() {
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const yyyy = today.getFullYear();
+            el.previewGeneratedDate.innerText = `Tarikh Laporan Dijana: ${dd}/${mm}/${yyyy}`;
+        }
+
+        // Apply visual layout rules based on portrait container (Aspect 6:6 / aspect-square)
+        function syncImageGalleryPreview() {
+            const container = el.previewImageGallery;
+            container.innerHTML = '';
+            
+            const count = state.images.length;
+            
+            if (count === 0) {
+                container.innerHTML = `
+                    <div class="border border-dashed border-slate-300 rounded-lg aspect-square w-64 mx-auto flex flex-col justify-center items-center bg-slate-50 text-slate-400">
+                        <svg class="w-8 h-8 opacity-60 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a1 1 0 011.414 0L18 19m-2-2l1.586-1.586a1 1 0 011.414 0L20 18M12 7H7.818a1.182 1.182 0 00-1.182 1.182V12m4-4V4H7.818M15 11.25a1.25 1.25 0 11-2.5 0 1.25 1.25 0 012.5 0z"></path>
+                        </svg>
+                        <span class="text-xs font-semibold tracking-wider">TIADA GAMBAR</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let galleryHtml = '';
+            
+            if (count === 1) {
+                galleryHtml = `
+                    <div class="flex justify-center w-full">
+                        <div class="max-w-[260px] w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            } else if (count === 2) {
+                galleryHtml = `
+                    <div class="grid grid-cols-2 gap-4 w-full">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            } else if (count === 3) {
+                galleryHtml = `
+                    <div class="grid grid-cols-3 gap-3 w-full">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            } else if (count === 4) {
+                galleryHtml = `
+                    <div class="grid grid-cols-4 gap-2.5 w-full">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[3]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            } else if (count === 5) {
+                galleryHtml = `
+                    <div class="flex flex-col gap-2.5 w-full">
+                        <div class="grid grid-cols-2 gap-2.5 w-full">
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 w-full">
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[3]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[4]}" class="w-full h-full object-cover rounded">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (count === 6) {
+                galleryHtml = `
+                    <div class="grid grid-cols-3 gap-2.5 w-full">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[3]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[4]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[5]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            } else if (count === 7) {
+                galleryHtml = `
+                    <div class="flex flex-col gap-2.5 w-full">
+                        <div class="grid grid-cols-4 gap-2.5 w-full">
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[3]}" class="w-full h-full object-cover rounded">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 w-full">
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[4]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[5]}" class="w-full h-full object-cover rounded">
+                            </div>
+                            <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                                <img src="${state.images[6]}" class="w-full h-full object-cover rounded">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (count === 8) {
+                galleryHtml = `
+                    <div class="grid grid-cols-4 gap-2.5 w-full">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[0]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[1]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[2]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[3]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[4]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[5]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[6]}" class="w-full h-full object-cover rounded">
+                        </div>
+                        <div class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+                            <img src="${state.images[7]}" class="w-full h-full object-cover rounded">
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = galleryHtml;
+        }
+
+        // LocalStorage Draft Management (Debounce)
+        let saveTimeout;
+        function debouncedSaveDraft() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveDraftToStorage(false); // Silent background auto-save
+            }, 1000);
+        }
+
+        // Save progress locally to protect user data from browser crashes
+        function saveDraftToStorage(showFeedback = false) {
+            try {
+                localStorage.setItem('technical_ict_report_draft', JSON.stringify(state));
+                if (showFeedback) {
+                    showToast("Draft berjaya disimpan secara manual!", "success");
+                }
+            } catch (e) {
+                console.error("Local storage error:", e);
+                showToast("Memori pelayar penuh! Gagal simpan draf imej.", "error");
+            }
+        }
+
+        function handleSaveDraftManual() {
+            saveDraftToStorage(true);
+        }
+
+        // Restore saved draft on load
+        function restoreDraftFromStorage() {
+            const dataStr = localStorage.getItem('technical_ict_report_draft');
+            if (!dataStr) return;
+
+            try {
+                const restored = JSON.parse(dataStr);
+                
+                state.perkara = restored.perkara || '';
+                state.tarikhs = restored.tarikhs || [];
+                state.masaMula = restored.masaMula || '';
+                state.masaTamat = restored.masaTamat || '';
+                state.zon = restored.zon || '';
+                state.juruteknik = restored.juruteknik || [];
+                state.keterangan = restored.keterangan || '';
+                state.images = restored.images || [];
+
+                el.perkara.value = state.perkara;
+                el.masaMula.value = state.masaMula;
+                el.masaTamat.value = state.masaTamat;
+                el.zon.value = state.zon;
+                el.keterangan.value = state.keterangan;
+
+                if (state.tarikhs && state.tarikhs.length > 0) {
+                    // Set selected dates back to Flatpickr
+                    fpInstance.setDate(state.tarikhs);
+                    const dayNames = state.tarikhs.map(t => getMalayDayName(t));
+                    const uniqueDays = [...new Set(dayNames)];
+                    el.labelHariAuto.innerText = `Hari: ${uniqueDays.join(', ')}`;
+                }
+
+                if (state.keterangan) {
+                    el.keterangan.style.height = 'auto';
+                    el.keterangan.style.height = el.keterangan.scrollHeight + 'px';
+                }
+
+                if (state.zon) {
+                    el.juruteknikBtn.removeAttribute('disabled');
+                    el.juruteknikBtn.classList.remove('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
+                    el.juruteknikBtn.classList.add('bg-white', 'text-slate-800', 'cursor-pointer');
+                    
+                    buildJuruteknikOptions(state.zon);
+                    renderJuruteknikChips();
+                    
+                    el.juruteknikStatus.innerText = 'Boleh pilih berbilang nama';
+                    el.juruteknikStatus.classList.remove('text-amber-600');
+                    el.juruteknikStatus.classList.add('text-green-600');
+                }
+
+                renderImagesPreview();
+                updateLivePreview();
+                showToast("Draf terdahulu berjaya dipulihkan secara automatik!", "success");
+            } catch (e) {
+                console.error("Error restoring draft", e);
+            }
+        }
+
+        // custom Confirm modal control functions
+        function openConfirmModal() {
+            el.confirmModal.classList.remove('hidden');
+            el.confirmModal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            el.confirmModal.classList.add('hidden');
+            el.confirmModal.classList.remove('flex');
+        }
+
+        function executeResetForm() {
+            closeConfirmModal();
+            
+            // Empty the local state
+            state.perkara = '';
+            state.tarikhs = [];
+            state.masaMula = '';
+            state.masaTamat = '';
+            state.zon = '';
+            state.juruteknik = [];
+            state.keterangan = '';
+            state.images = [];
+
+            // Clear inputs
+            el.perkara.value = '';
+            el.masaMula.value = '';
+            el.masaTamat.value = '';
+            el.zon.value = '';
+            el.keterangan.value = '';
+            el.keterangan.style.height = 'auto';
+            el.labelHariAuto.innerText = 'Hari: -';
+            
+            // Clear flatpickr input values
+            if (fpInstance) {
+                fpInstance.clear();
+            }
+
+            el.juruteknikBtn.setAttribute('disabled', 'true');
+            el.juruteknikBtn.classList.add('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
+            el.juruteknikBtn.classList.remove('bg-white', 'text-slate-800', 'cursor-pointer');
+            el.dropdownBtnText.innerText = 'Sila pilih Zon...';
+            el.juruteknikStatus.innerText = 'Pilih Zon terlebih dahulu';
+            el.juruteknikStatus.classList.remove('text-green-600');
+            el.juruteknikStatus.classList.add('text-amber-600');
+            el.juruteknikOptionsList.innerHTML = '';
+            el.selectedJuruteknikChips.innerHTML = '';
+            closeJuruteknikDropdown();
+
+            el.imagesPreviewGrid.innerHTML = '';
+            el.gambarCounter.innerText = '0 daripada 8 terpilih';
+            el.imageFileInput.value = '';
+
+            updateLivePreview();
+            localStorage.removeItem('technical_ict_report_draft');
+            showToast("Borang dan draf berjaya dikosongkan sepenuhnya!", "info");
+        }
+
+        // Toast Notification Trigger
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-green-600 text-white";
+            if (type === 'error') bgClass = "bg-red-600 text-white";
+            if (type === 'warning') bgClass = "bg-amber-500 text-white";
+            if (type === 'info') bgClass = "bg-slate-800 text-white";
+
+            toast.className = `${bgClass} px-5 py-3 rounded-lg shadow-lg text-xs md:text-sm font-semibold transition-all duration-300 transform translate-y-5 opacity-0 flex items-center gap-2 max-w-sm pointer-events-auto`;
+            
+            let icon = `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            if (type === 'error' || type === 'warning') {
+                icon = `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            }
+
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Scroll to preview container (Mobile friendly trigger)
+        function scrollToPreview() {
+            document.getElementById('live-pdf-preview').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // PDF Generation Workflow
+        function generatePDF() {
+            el.pdfLoadingOverlay.classList.remove('hidden');
+
+            const reportElement = document.getElementById('live-pdf-preview');
+            
+            const options = {
+                scale: 2.2, // Peningkatan ketumpatan pixel untuk kualiti teks yang sangat tajam
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false,
+                width: 794,
+                height: 1123
+            };
+
+            html2canvas(reportElement, options).then(canvas => {
+                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pdfWidth = 210;
+                const pdfHeight = 297;
+                
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                
+                // Formulate filename
+                const dateStamp = state.tarikhs && state.tarikhs.length > 0 ? state.tarikhs[0].replace(/-/g, '') : 'TIADA_TARIKH';
+                const zoneStamp = state.zon ? state.zon.replace(/\s+/g, '_') : 'TIADA_ZON';
+                const finalFilename = `Laporan_Bergambar_${zoneStamp}_${dateStamp}.pdf`;
+
+                pdf.save(finalFilename);
+
+                el.pdfLoadingOverlay.classList.add('hidden');
+                showToast("Laporan PDF potret berkualiti tinggi berjaya dicetak!", "success");
+            }).catch(error => {
+                console.error("Gagal menjana PDF:", error);
+                el.pdfLoadingOverlay.classList.add('hidden');
+                showToast("Ralat tidak dijangka berlaku ketika menjana PDF.", "error");
+            });
+        }
+    </script>
+</body>
+</html>
+
